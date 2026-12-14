@@ -1,0 +1,13 @@
+{
+  "name": "quantum-lab",
+  "version": "1.0.0",
+  "description": "Interactive browser-based laboratory for modern physics — BEC, periodic law, Schrodinger wavefunctions, relativity, nuclear fission, and the Standard Model.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "screenshots": "node take_screenshots.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.3.0"
+  }
+}

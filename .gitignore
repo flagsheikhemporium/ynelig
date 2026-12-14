@@ -1,0 +1,8 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+node_modules/
+.venv/
+*.log
+.DS_Store
+Thumbs.db
+_verify_tmp.js
+_404_tmp.js

@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantum Physics Laboratory - BEC & Periodic Law Explorer</title>
+  <meta name="description" content="An interactive, physically-inspired 3D laboratory exploring the Bose-Einstein Condensation phase transition and the Modern Periodic Law of atomic properties.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='4' fill='%2300f0ff'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%2300f0ff' stroke-width='1.5'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%238b5cf6' stroke-width='1.5' transform='rotate(60 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%2300f0ff' stroke-width='1.5' transform='rotate(120 16 16)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=1.6">
+  <!-- Import sleek space-inspired and clean sans-serif typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Three.js CDN for 3D atomic visualization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="quantum-symbol">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="dot"></div>
+      </div>
+      <h1>QUANTUM <span>LAB</span></h1>
+    </div>
+    
+    <nav class="app-nav">
+      <button class="nav-tab active" data-tab="bec" id="tab-bec">Bose–Einstein Condensate</button>
+      <button class="nav-tab" data-tab="periodic" id="tab-periodic">Periodic Law Explorer</button>
+      <button class="nav-tab" data-tab="quantum" id="tab-quantum">Schrödinger Wavefunction</button>
+      <button class="nav-tab" data-tab="gravity" id="tab-gravity">Gravity & Spacetime</button>
+      <button class="nav-tab" data-tab="fission" id="tab-fission">Nuclear Fission</button>
+      <button class="nav-tab" data-tab="standardmodel" id="tab-standardmodel">Standard Model</button>
+    </nav>
+    
+    <div class="header-tagline" id="app-header-tagline">Bose–Einstein Condensation Interactive Laboratory</div>
+  </header>
+
+  <main class="dashboard-container">
+    <div id="bec-view" class="tab-view active">
+      <!-- LEFT COLUMN: EDUCATION & OVERLAYS -->
+      <aside class="dashboard-panel side-panel left-panel">
+      <!-- STAGE SELECTOR -->
+      <section class="panel-section glass-card">
+        <h2 class="section-title">Simulation Stage</h2>
+        <div class="stage-navigator">
+          <button class="stage-btn active" data-stage="1" id="btn-stage-1">
+            <span class="stage-num">01</span>
+            <span class="stage-name">Room Temp</span>
+          </button>
+          <button class="stage-btn" data-stage="2" id="btn-stage-2">
+            <span class="stage-num">02</span>
+            <span class="stage-name">Laser Cooling</span>
+          </button>
+          <button class="stage-btn" data-stage="3" id="btn-stage-3">
+            <span class="stage-num">03</span>
+            <span class="stage-name">Evaporation</span>
+          </button>
+          <button class="stage-btn" data-stage="4" id="btn-stage-4">
+            <span class="stage-num">04</span>
+            <span class="stage-name">Quantum Overlap</span>
+          </button>
+          <button class="stage-btn" data-stage="5" id="btn-stage-5">
+            <span class="stage-num">05</span>
+            <span class="stage-name">Condensate</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PHYSICS & LABELS GUIDE -->
+      <section class="panel-section glass-card flex-grow">
+        <h2 class="section-title">Educational Guide</h2>
+        <div class="educational-guide-content">
+          <h3 id="guide-title" class="guide-subtitle">Stage 1: Room Temperature</h3>
+          <p id="guide-description" class="guide-text">
+            At room temperature (~300 K), atoms behave like microscopic billiard balls. They possess high kinetic energy, move rapidly in random directions, and undergo frequent elastic collisions.
+          </p>
+          <div class="physics-formula-box">
+            <span class="formula-label">Governing Physics:</span>
+            <div id="guide-formula" class="formula-math"><i>E<sub>k</sub></i> = <sup>3</sup>&frasl;<sub>2</sub> <i>k<sub>B</sub>T</i></div>
+            <p id="guide-formula-explain" class="formula-explanation">
+              The average kinetic energy of the atoms is directly proportional to the absolute temperature.
+            </p>
+          </div>
+          <div class="stage-checklist">
+            <span class="checklist-title">Key Phenomena:</span>
+            <ul id="guide-checklist">
+              <li class="checked">Chaotic random thermal motion</li>
+              <li class="checked">Frequent atomic collisions</li>
+              <li>Wavelengths completely negligible</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIAGNOSTIC OVERLAYS -->
+      <section class="panel-section glass-card">
+        <h2 class="section-title">Diagnostic Overlays</h2>
+        <div class="overlay-controls">
+          <label class="toggle-control" for="toggle-de-broglie">
+            <input type="checkbox" id="toggle-de-broglie" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">de Broglie Wavelengths (<i>&lambda;<sub>dB</sub></i>)</span>
+          </label>
+          <label class="toggle-control" for="toggle-trajectories">
+            <input type="checkbox" id="toggle-trajectories">
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Atom Trajectories</span>
+          </label>
+          <label class="toggle-control" for="toggle-heatmap">
+            <input type="checkbox" id="toggle-heatmap">
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Density Heatmap</span>
+          </label>
+          <label class="toggle-control" for="toggle-probability">
+            <input type="checkbox" id="toggle-probability">
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Ground State Wavefunction <i>&psi;<sub>0</sub>(x)</i></span>
+          </label>
+          <label class="toggle-control" for="toggle-trap">
+            <input type="checkbox" id="toggle-trap" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Harmonic Potential Trap Bounds</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER COLUMN: MAIN VISUALIZER -->
+    <section class="dashboard-panel center-panel">
+      <!-- SIMULATION VIEWPORT -->
+      <div class="viewport-card glass-card">
+        <div class="viewport-header">
+          <span class="viewport-badge" id="phase-badge">GAS PHASE</span>
+          <div class="viewport-status">
+            <div class="pulse-dot"></div>
+            <span id="simulation-status-text">Simulating at 60 FPS</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="sim-canvas"></canvas>
+          
+          <!-- Evaporation Threshold Visualizer Overlay -->
+          <div id="evap-threshold-overlay" class="hidden">
+            <div class="barrier-circle"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VELOCITY DISTRIBUTION GRAPH -->
+      <div class="graph-card glass-card">
+        <div class="graph-header">
+          <h2 class="section-title">Velocity Distribution Profile</h2>
+          <div class="graph-legend">
+            <span class="legend-item"><span class="legend-dot color-actual"></span>Actual Distribution</span>
+            <span class="legend-item"><span class="legend-dot color-theoretical"></span>Maxwell-Boltzmann Fit</span>
+            <span class="legend-item"><span class="legend-dot color-bec"></span>BEC Ground State</span>
+          </div>
+        </div>
+        <div class="graph-container">
+          <canvas id="graph-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: METRICS & CONTROLS -->
+    <aside class="dashboard-panel side-panel right-panel">
+      <!-- LIVE STATISTICS PANEL -->
+      <section class="panel-section glass-card">
+        <h2 class="section-title">Telemetry & Diagnostics</h2>
+        <div class="telemetry-grid">
+          <div class="metric-box">
+            <span class="metric-name">Temperature</span>
+            <div class="metric-value-container">
+              <span class="metric-val" id="val-temp">300.0</span>
+              <span class="metric-unit" id="unit-temp">K</span>
+            </div>
+            <div class="metric-progress-container">
+              <div class="metric-progress-bar" id="progress-temp" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-name">Condensate Fraction</span>
+            <div class="metric-value-container">
+              <span class="metric-val" id="val-bec-fraction">0.0</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div class="metric-progress-container">
+              <div class="metric-progress-bar" id="progress-bec" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-name">Average Atom Speed</span>
+            <div class="metric-value-container">
+              <span class="metric-val" id="val-avg-speed">482</span>
+              <span class="metric-unit">m/s</span>
+            </div>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-name">Trapped Bosons</span>
+            <div class="metric-value-container">
+              <span class="metric-val" id="val-atom-count">200</span>
+              <span class="metric-unit" id="unit-atom-count">/ 200</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROL PANEL -->
+      <section class="panel-section glass-card flex-grow">
+        <h2 class="section-title">Instrument Controls</h2>
+        <div class="controls-list">
+          
+          <!-- TEMPERATURE CONTROL -->
+          <div class="control-item">
+            <div class="control-header">
+              <span class="control-label">Trap Temperature</span>
+              <span class="control-readout" id="readout-temp">300 K</span>
+            </div>
+            <div class="slider-wrapper">
+              <span class="slider-limit">0 K</span>
+              <input type="range" id="slider-temp" min="0.000000001" max="300" step="any" value="300">
+              <span class="slider-limit">300 K</span>
+            </div>
+          </div>
+
+          <!-- ATOM COUNT CONTROL -->
+          <div class="control-item">
+            <div class="control-header">
+              <span class="control-label">Atom Count (N)</span>
+              <span class="control-readout" id="readout-atoms">200</span>
+            </div>
+            <div class="slider-wrapper">
+              <span class="slider-limit">50</span>
+              <input type="range" id="slider-atoms" min="50" max="400" step="10" value="200">
+              <span class="slider-limit">400</span>
+            </div>
+          </div>
+
+          <!-- TRAP STRENGTH -->
+          <div class="control-item">
+            <div class="control-header">
+              <span class="control-label">Trap Potential (<i>k</i><sub>trap</sub>)</span>
+              <span class="control-readout" id="readout-trap">Medium</span>
+            </div>
+            <div class="slider-wrapper">
+              <span class="slider-limit">Weak</span>
+              <input type="range" id="slider-trap" min="0.5" max="3.0" step="0.1" value="1.5">
+              <span class="slider-limit">Strong</span>
+            </div>
+          </div>
+
+          <!-- LASER COOLING INTENSITY -->
+          <div class="control-item">
+            <div class="control-header">
+              <span class="control-label">Laser Beam Intensity</span>
+              <span class="control-readout" id="readout-laser">Off</span>
+            </div>
+            <div class="slider-wrapper">
+              <span class="slider-limit">Off</span>
+              <input type="range" id="slider-laser" min="0" max="4.0" step="0.1" value="0">
+              <span class="slider-limit">Max</span>
+            </div>
+          </div>
+
+          <!-- SIMULATION SPEED -->
+          <div class="control-item">
+            <div class="control-header">
+              <span class="control-label">Simulation speed</span>
+              <span class="control-readout" id="readout-speed">1.0x</span>
+            </div>
+            <div class="slider-wrapper">
+              <span class="slider-limit">0.1x</span>
+              <input type="range" id="slider-speed" min="0.1" max="2.0" step="0.1" value="1.0">
+              <span class="slider-limit">2.0x</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULATION CONTROLS -->
+        <div class="simulation-actions">
+          <button id="btn-play-pause" class="action-btn primary">
+            <svg class="icon" viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+            </svg>
+            <span id="btn-play-text">Pause Simulation</span>
+          </button>
+          
+          <button id="btn-reset" class="action-btn secondary">
+            <svg class="icon" viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm-1.1 12.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26l1.46-1.46z"/>
+            </svg>
+            <span>Reset Trap</span>
+          </button>
+        </div>
+
+        <div class="auto-mode-container">
+          <label class="toggle-control" for="toggle-auto-stage">
+            <input type="checkbox" id="toggle-auto-stage" checked>
+            <span class="toggle-slider"></span>
+            <span class="toggle-label font-space">Auto-advance stages</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+    </div> <!-- Close #bec-view -->
+
+    <!-- MODERN PERIODIC LAW EXPLORER MODULE -->
+    <div id="periodic-view" class="tab-view">
+      <!-- LEFT COLUMN: CONTROLS & AI GUIDE -->
+      <aside class="dashboard-panel side-panel left-panel">
+        <!-- TREND SELECTOR -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Property Trend</h2>
+          <div class="trend-selector-group">
+            <button class="trend-btn active" data-trend="radius">Atomic Radius</button>
+            <button class="trend-btn" data-trend="ie">Ionization Energy</button>
+            <button class="trend-btn" data-trend="en">Electronegativity</button>
+            <button class="trend-btn" data-trend="ea">Electron Affinity</button>
+            <button class="trend-btn" data-trend="metallic">Metallic Character</button>
+            <button class="trend-btn" data-trend="reactivity">Chemical Reactivity</button>
+          </div>
+        </section>
+
+        <!-- AI EDUCATIONAL GUIDE -->
+        <section class="panel-section glass-card flex-grow">
+          <h2 class="section-title">Quantum Mechanics Guide</h2>
+          <div class="educational-guide-content">
+            <h3 id="periodic-guide-title" class="guide-subtitle">Atomic Radius Trend</h3>
+            <p id="periodic-guide-description" class="guide-text">
+              Atomic radius decreases from left to right across a period because the effective nuclear charge increases, pulling electrons closer. It increases down a group because shell counts increase, shielding valence electrons.
+            </p>
+            <div class="physics-formula-box">
+              <span class="formula-label">Effective Nuclear Charge:</span>
+              <div id="periodic-guide-formula" class="formula-math"><i>Z<sub>eff</sub></i> = <i>Z</i> &minus; <i>S</i></div>
+              <p id="periodic-guide-formula-explain" class="formula-explanation">
+                The net positive charge experienced by valence electrons, where Z is the nuclear charge (protons) and S is shielding.
+              </p>
+            </div>
+            <div class="stage-checklist">
+              <span class="checklist-title">Trend Summary:</span>
+              <ul id="periodic-guide-checklist">
+                <li class="checked">Decreases across a Period (&rarr;)</li>
+                <li class="checked">Increases down a Group (&darr;)</li>
+                <li>Noble gases show minor discrepancies</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- DISPLAY OPTIONS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Display Options</h2>
+          <div class="overlay-controls">
+            <label class="toggle-control" for="toggle-grid">
+              <input type="checkbox" id="toggle-grid" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Periodic Grid Layout</span>
+            </label>
+            <label class="toggle-control" for="toggle-shells">
+              <input type="checkbox" id="toggle-shells" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Show Orbital Shell Rings</span>
+            </label>
+            <label class="toggle-control" for="toggle-clouds">
+              <input type="checkbox" id="toggle-clouds" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Probability Electron Clouds</span>
+            </label>
+            <label class="toggle-control" for="toggle-labels">
+              <input type="checkbox" id="toggle-labels" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Element Symbol Labels</span>
+            </label>
+            <label class="toggle-control" for="toggle-graph">
+              <input type="checkbox" id="toggle-graph" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Show Trend Graph</span>
+            </label>
+            <!-- HIGHLIGHT PERIOD / GROUP -->
+            <div class="control-item" style="margin-top: 10px; display: flex; gap: 10px;">
+              <div style="flex: 1;">
+                <span class="t-label" style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase;">Highlight Period</span>
+                <select id="select-highlight-period" class="custom-select full-width" style="margin-top: 4px; padding: 4px 8px; font-size: 0.75rem;">
+                  <option value="all">All Periods</option>
+                  <option value="1">Period 1</option>
+                  <option value="2">Period 2</option>
+                  <option value="3">Period 3</option>
+                  <option value="4">Period 4</option>
+                </select>
+              </div>
+              <div style="flex: 1;">
+                <span class="t-label" style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase;">Highlight Group</span>
+                <select id="select-highlight-group" class="custom-select full-width" style="margin-top: 4px; padding: 4px 8px; font-size: 0.75rem;">
+                  <option value="all">All Groups</option>
+                  <option value="1">Group 1 (Alkali)</option>
+                  <option value="2">Group 2 (Alkaline)</option>
+                  <option value="3">Group 3</option>
+                  <option value="4">Group 4</option>
+                  <option value="5">Group 5</option>
+                  <option value="6">Group 6</option>
+                  <option value="7">Group 7</option>
+                  <option value="8">Group 8</option>
+                  <option value="9">Group 9</option>
+                  <option value="10">Group 10</option>
+                  <option value="11">Group 11 (Coinage)</option>
+                  <option value="12">Group 12</option>
+                  <option value="13">Group 13</option>
+                  <option value="14">Group 14</option>
+                  <option value="15">Group 15 (Pnictogen)</option>
+                  <option value="16">Group 16 (Chalcogen)</option>
+                  <option value="17">Group 17 (Halogen)</option>
+                  <option value="18">Group 18 (Noble)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: 3D VIEWPORT & GRAPH LAB -->
+      <section class="dashboard-panel center-panel">
+        <!-- 3D VIEWPORT -->
+        <div class="viewport-card glass-card">
+          <div class="viewport-header">
+            <span class="viewport-badge" id="periodic-mode-badge">3D LANDSCAPE</span>
+            <div class="viewport-status">
+              <div class="pulse-dot"></div>
+              <span id="periodic-status-text">WebGL Canvas Active</span>
+            </div>
+          </div>
+          <!-- 3D Canvas container -->
+          <div class="canvas-container" id="canvas-3d-container">
+            <canvas id="periodic-canvas"></canvas>
+          </div>
+          
+          <!-- Quantum Explanation Overlay -->
+          <div id="quantum-mode-overlay" class="hidden-overlay glass-card">
+            <h3 class="overlay-title" style="font-family: var(--font-space); font-size: 0.88rem; color: var(--color-cyan); margin-bottom: 8px;">QUANTUM ELECTRON ORBITALS</h3>
+            <div class="aufbau-diagram" id="aufbau-diagram">
+               <!-- Filled in JS -->
+            </div>
+            <div class="quantum-principles">
+               <span class="principle" id="rule-aufbau"><strong>Aufbau:</strong> Fill lowest energy first</span>
+               <span class="principle" id="rule-pauli"><strong>Pauli:</strong> Max 2 e⁻ per orbital</span>
+               <span class="principle" id="rule-hund"><strong>Hund:</strong> Spin alignment priority</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATHEMATICAL GRAPH LABORATORY -->
+        <div class="graph-card glass-card">
+          <div class="graph-header">
+            <h2 class="section-title">Trend Analysis Laboratory</h2>
+            <div class="graph-legend" id="periodic-graph-legend">
+              <span class="legend-item"><span class="legend-dot color-actual"></span>Elemental Properties</span>
+              <!-- Selectable Y-axis options -->
+              <select id="select-y-axis" class="custom-select">
+                <option value="radius">Atomic Radius (pm)</option>
+                <option value="ie">Ionization Energy (eV)</option>
+                <option value="en">Electronegativity</option>
+                <option value="ea">Electron Affinity (eV)</option>
+                <option value="density">Density</option>
+                <option value="mp">Melting Point (K)</option>
+                <option value="bp">Boiling Point (K)</option>
+              </select>
+              <!-- Overlay selector -->
+              <select id="select-y-overlay" class="custom-select">
+                <option value="none">-- Overlay Property --</option>
+                <option value="radius">Atomic Radius (pm)</option>
+                <option value="ie">Ionization Energy (eV)</option>
+                <option value="en">Electronegativity</option>
+                <option value="ea">Electron Affinity (eV)</option>
+                <option value="density">Density</option>
+                <option value="mp">Melting Point (K)</option>
+                <option value="bp">Boiling Point (K)</option>
+              </select>
+            </div>
+          </div>
+          <div class="graph-container">
+            <canvas id="periodic-graph-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: TELEMETRY & SPLIT COMPARE -->
+      <aside class="dashboard-panel side-panel right-panel">
+        <!-- Live Telemetry Card -->
+        <section class="panel-section glass-card" id="telemetry-display-panel">
+          <h2 class="section-title">Atomic Telemetry</h2>
+          
+          <div class="selected-element-showcase">
+            <div class="element-box-card" id="elem-card-block">
+              <span class="elem-card-z" id="tele-z">6</span>
+              <span class="elem-card-symbol" id="tele-symbol">C</span>
+              <span class="elem-card-name" id="tele-name">Carbon</span>
+              <span class="elem-card-mass" id="tele-mass">12.011</span>
+            </div>
+            
+            <div class="stats-mini-table">
+              <div class="stat-row"><span class="stat-label">Configuration</span><span class="stat-val" id="tele-config">[He] 2s² 2p²</span></div>
+              <div class="stat-row"><span class="stat-label">Block/P/G</span><span class="stat-val" id="tele-position">p-block / P2 / G14</span></div>
+              <div class="stat-row"><span class="stat-label">Valence e⁻</span><span class="stat-val" id="tele-val-electrons">4</span></div>
+              <div class="stat-row"><span class="stat-label">Shell Occupancy</span><span class="stat-val" id="tele-shells">2, 4</span></div>
+            </div>
+          </div>
+
+          <div class="telemetry-table-list">
+            <div class="table-stat-item">
+              <span class="t-label">Selected Property Value:</span>
+              <span class="t-val" id="tele-prop-value">67 pm</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="t-label">State & Structure:</span>
+              <span class="t-val" id="tele-state-structure">Solid (Diamond/Graphite)</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="t-label">Common Uses:</span>
+              <span class="t-val text-wrap" id="tele-uses">Steel alloys, carbon fibers, organic chemistry</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTROLS & SCRUBBER -->
+        <section class="panel-section glass-card flex-grow">
+          <h2 class="section-title">Timeline Controller</h2>
+          <div class="controls-list">
+            <!-- Timeline Scrubber -->
+            <div class="control-item">
+              <div class="control-header">
+                <span class="control-label">Atomic Number (Z)</span>
+                <span class="control-readout" id="readout-z">6 (Carbon)</span>
+              </div>
+              <div class="slider-wrapper">
+                <span class="slider-limit">H (1)</span>
+                <input type="range" id="slider-z" min="1" max="30" step="1" value="6">
+                <span class="slider-limit">Zn (30)</span>
+              </div>
+            </div>
+
+            <!-- Auto Play Controls -->
+            <div class="simulation-actions">
+              <button id="btn-periodic-play" class="action-btn primary">
+                <svg class="icon" viewBox="0 0 24 24" width="24" height="24">
+                  <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+                </svg>
+                <span id="btn-periodic-play-text">Auto Play</span>
+              </button>
+              
+              <button id="btn-periodic-reset" class="action-btn secondary">
+                <svg class="icon" viewBox="0 0 24 24" width="24" height="24">
+                  <path fill="currentColor" d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm-1.1 12.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26l1.46-1.46z"/>
+                </svg>
+                <span>Reset View</span>
+              </button>
+            </div>
+
+            <!-- Auto Play Speed -->
+            <div class="control-item">
+              <div class="control-header">
+                <span class="control-label">Timeline Speed</span>
+                <span class="control-readout" id="readout-periodic-speed">1.0s / atom</span>
+              </div>
+              <div class="slider-wrapper">
+                <span class="slider-limit">0.5s</span>
+                <input type="range" id="slider-periodic-speed" min="0.5" max="3.0" step="0.5" value="1.0">
+                <span class="slider-limit">3.0s</span>
+              </div>
+            </div>
+            
+            <!-- Quantum Mode Toggle -->
+            <div class="control-item">
+              <label class="toggle-control" for="toggle-quantum-mode">
+                <input type="checkbox" id="toggle-quantum-mode">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label font-space">Quantum Orbital filling</span>
+              </label>
+            </div>
+
+            <!-- Compare Mode Toggle -->
+            <div class="control-item">
+              <label class="toggle-control" for="toggle-compare-mode">
+                <input type="checkbox" id="toggle-compare-mode">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label font-space">Enable Compare mode</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Split compare dashboard (visible in compare mode) -->
+          <div id="compare-console-panel" class="hidden-compare-panel">
+             <h4 class="compare-title">Compare with Element B:</h4>
+             <select id="compare-select-element" class="compare-select custom-select full-width">
+               <!-- Options generated in JS -->
+             </select>
+             <div class="compare-quick-stats" id="compare-quick-stats">
+               <!-- Compare values filled by JS -->
+             </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div id="quantum-view" class="tab-view">
+      <!-- LEFT COLUMN: SIMULATION MODES & EDUCATIONAL INFO -->
+      <aside class="dashboard-panel side-panel left-panel">
+        <!-- SIMULATION MODE SELECTOR -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Quantum System</h2>
+          <div class="stage-navigator flex-column" style="display: flex; flex-direction: column; gap: 6px;">
+            <button class="stage-btn active" data-mode="free" id="btn-mode-free" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">01</span>
+              <span class="stage-name" style="text-align: left;">Free Particle</span>
+            </button>
+            <button class="stage-btn" data-mode="well" id="btn-mode-well" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">02</span>
+              <span class="stage-name" style="text-align: left;">Infinite Square Well</span>
+            </button>
+            <button class="stage-btn" data-mode="oscillator" id="btn-mode-oscillator" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">03</span>
+              <span class="stage-name" style="text-align: left;">Harmonic Oscillator</span>
+            </button>
+            <button class="stage-btn" data-mode="tunnel" id="btn-mode-tunnel" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">04</span>
+              <span class="stage-name" style="text-align: left;">Quantum Tunneling</span>
+            </button>
+            <button class="stage-btn" data-mode="slit" id="btn-mode-slit" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">05</span>
+              <span class="stage-name" style="text-align: left;">Double Slit Experiment</span>
+            </button>
+            <button class="stage-btn" data-mode="hydrogen" id="btn-mode-hydrogen" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">06</span>
+              <span class="stage-name" style="text-align: left;">Hydrogen Atom Orbitals</span>
+            </button>
+            <button class="stage-btn" data-mode="superposition" id="btn-mode-superposition" style="padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">07</span>
+              <span class="stage-name" style="text-align: left;">Superposition Explorer</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- DISPLAY OPTIONS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Display & Render</h2>
+          <div class="overlay-controls">
+            <label class="toggle-control" for="toggle-quantum-grid">
+              <input type="checkbox" id="toggle-quantum-grid" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Holographic 3D Grid</span>
+            </label>
+            <label class="toggle-control" for="toggle-quantum-volumetric">
+              <input type="checkbox" id="toggle-quantum-volumetric" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Volumetric Wave Fog</span>
+            </label>
+            <label class="toggle-control" for="toggle-quantum-particles">
+              <input type="checkbox" id="toggle-quantum-particles" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Render Wave Particles</span>
+            </label>
+            <label class="toggle-control" for="toggle-quantum-slicing">
+              <input type="checkbox" id="toggle-quantum-slicing">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Cross Section Slice</span>
+            </label>
+            <!-- ORBITALS THRESHOLD SLIDER -->
+            <div class="control-item" id="threshold-control-item" style="margin-top: 10px; display: none;">
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Probability Threshold</span>
+                <span id="readout-quantum-threshold">0.010</span>
+              </div>
+              <input type="range" id="slider-quantum-threshold" min="0.001" max="0.05" step="0.001" value="0.010" style="width: 100%; height: 3px;">
+            </div>
+          </div>
+        </section>
+
+        <!-- MATH VIEWPORT: LIVE SCHRÖDINGER EQUATION -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Live Schrödinger Equation</h2>
+          <div class="equation-display" style="background: rgba(5,7,15,0.4); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); text-align: center; margin-bottom: 12px;">
+            <div class="math-formula" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin-bottom: 10px; cursor: default; user-select: none;">
+              <span class="math-term" data-term="imag" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">i</span><span class="math-term" data-term="hbar" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">ℏ</span> 
+              <span class="math-term" data-term="dt" style="border-bottom: 1px dashed var(--color-violet); padding-bottom: 2px;">&part;&psi;/&part;t</span> = 
+              <span class="math-term" data-term="ham" style="border-bottom: 1px dashed var(--color-emerald); padding-bottom: 2px;">Ĥ</span><span class="math-term" data-term="psi" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">&psi;</span>
+            </div>
+            <div id="quantum-math-explain" style="font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.35; height: 42px; display: flex; align-items: center; justify-content: center; text-align: center;">
+              Hover over equation components to explore their physical quantum meaning.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: 3D VIEWPORT & GRAPH LAB -->
+      <section class="dashboard-panel center-panel">
+        <!-- 3D VIEWPORT -->
+        <div class="viewport-card glass-card">
+          <div class="viewport-header">
+            <span class="viewport-badge" id="quantum-mode-badge">FREE GAUSSIAN PACKET</span>
+            <div class="viewport-status">
+              <div class="pulse-dot"></div>
+              <span id="quantum-status-text">Wave Mechanics Render Active</span>
+            </div>
+          </div>
+          <!-- 3D Canvas container -->
+          <div class="canvas-container" id="quantum-canvas-container" style="position: relative;">
+            <canvas id="quantum-canvas"></canvas>
+            
+            <!-- Quantum Tunneling Controls Overlay (visible only in Tunneling Mode) -->
+            <div id="tunneling-sliders-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Tunneling Parameters</span>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Barrier Height (V₀)</span>
+                  <span id="label-barrier-height">2.5 eV</span>
+                </div>
+                <input type="range" id="slider-barrier-height" min="1.0" max="6.0" step="0.1" value="2.5" style="width: 100%; height: 3px;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Barrier Width (w)</span>
+                  <span id="label-barrier-width">8 nm</span>
+                </div>
+                <input type="range" id="slider-barrier-width" min="3" max="20" step="1" value="8" style="width: 100%; height: 3px;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Particle Energy (E)</span>
+                  <span id="label-particle-energy">1.8 eV</span>
+                </div>
+                <input type="range" id="slider-particle-energy" min="0.5" max="5.0" step="0.1" value="1.8" style="width: 100%; height: 3px;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Packet Width (&sigma;)</span>
+                  <span id="label-packet-width">6.0 nm</span>
+                </div>
+                <input type="range" id="slider-packet-width" min="3.0" max="15.0" step="0.5" value="6.0" style="width: 100%; height: 3px;">
+              </div>
+            </div>
+
+            <!-- Double Slit Controls Overlay -->
+            <div id="slit-controls-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Double Slit Mode</span>
+              <div style="display: flex; gap: 8px;">
+                <button id="btn-slit-single" class="btn-control flex-1 active" style="font-size:0.7rem; padding: 4px;">Single Particle</button>
+                <button id="btn-slit-continuous" class="btn-control flex-1" style="font-size:0.7rem; padding: 4px;">Continuous Wave</button>
+              </div>
+              <button id="btn-slit-clear" class="btn-control secondary" style="font-size:0.7rem; padding: 4px; width: 100%;">Clear Detector Screen</button>
+            </div>
+
+            <!-- Superposition Selector Overlay -->
+            <div id="superposition-sliders-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Superposition Coefficients</span>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Ground State (&psi;₁)</span>
+                  <span id="label-coeff-1">1.0</span>
+                </div>
+                <input type="range" id="slider-coeff-1" min="-1.0" max="1.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>1st Excited (&psi;₂)</span>
+                  <span id="label-coeff-2">0.0</span>
+                </div>
+                <input type="range" id="slider-coeff-2" min="-1.0" max="1.0" step="0.1" value="0.0" style="width: 100%; height: 3px;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>2nd Excited (&psi;₃)</span>
+                  <span id="label-coeff-3">0.0</span>
+                </div>
+                <input type="range" id="slider-coeff-3" min="-1.0" max="1.0" step="0.1" value="0.0" style="width: 100%; height: 3px;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATHEMATICAL GRAPH LABORATORY -->
+        <div class="graph-card glass-card">
+          <div class="graph-header">
+            <h2 class="section-title">Quantum Mathematical Analyzer</h2>
+            <div class="graph-legend" id="quantum-graph-legend" style="display: flex; gap: 12px; align-items: center;">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--color-cyan)"></span>Real &psi;</span>
+              <span class="legend-item"><span class="legend-dot" style="background: #ec4899"></span>Imag &psi;</span>
+              <span class="legend-item"><span class="legend-dot" style="background: #10b981"></span>Density |&psi;|²</span>
+              
+              <!-- Selectable Y-axis / Graph options -->
+              <select id="select-quantum-graph-type" class="custom-select" style="margin-left: 10px;">
+                <option value="psi">Wavefunction &psi;(x) & Density |&psi;|²</option>
+                <option value="momentum">Momentum Distribution (Fourier Transform)</option>
+                <option value="energy">Quantized Energy Spectrum</option>
+              </select>
+            </div>
+          </div>
+          <div class="graph-container">
+            <canvas id="quantum-graph-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: TELEMETRY & CONTROLS -->
+      <aside class="dashboard-panel side-panel right-panel">
+        <!-- Live Telemetry Card -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Quantum Telemetry</h2>
+          <div class="telemetry-table-list">
+            <div class="table-stat-item">
+              <span class="stat-label">Eigenstate (n)</span>
+              <span class="stat-val" id="q-tele-state">1</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Energy (E)</span>
+              <span class="stat-val" id="q-tele-energy">1.50 eV</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Time (t)</span>
+              <span class="stat-val" id="q-tele-time">0.00 fs</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Normalization &int;|&psi;|²dx</span>
+              <span class="stat-val" id="q-tele-norm" style="color: var(--color-emerald)">1.0000</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Avg Position &lang;x&rang;</span>
+              <span class="stat-val" id="q-tele-pos">50.0 nm</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Wave Packet Width</span>
+              <span class="stat-val" id="q-tele-width">12.4 nm</span>
+            </div>
+            <div class="table-stat-item" id="row-tele-transmission" style="display: none;">
+              <span class="stat-label">Transmission / Reflection</span>
+              <span class="stat-val" id="q-tele-trans-refl">0.0% / 100.0%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR CONTROL CONSOLE -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Quantum Controls</h2>
+          
+          <div class="control-grid" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Animation playback controls -->
+            <div class="playback-controls" style="display: flex; gap: 8px;">
+              <button class="btn-control primary flex-1" id="btn-quantum-play">
+                <span id="btn-quantum-play-text">Pause Engine</span>
+              </button>
+              <button class="btn-control secondary" id="btn-quantum-step" style="padding: 0 12px;" title="Step frame">&rarr;|</button>
+              <button class="btn-control secondary" id="btn-quantum-reset" style="padding: 0 12px;" title="Reset simulation">&#8634;</button>
+              <button class="btn-control secondary" id="btn-quantum-record" style="padding: 0 8px; font-size: 0.65rem; color: #ef4444; font-weight: bold;" title="Record 5s WebM">REC</button>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Quantized Energy State (n)</span>
+                <span id="readout-quantum-n">1</span>
+              </div>
+              <input type="range" id="slider-quantum-n" min="1" max="5" step="1" value="1" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Initial Momentum (k₀)</span>
+                <span id="readout-quantum-k">1.2 rad/nm</span>
+              </div>
+              <input type="range" id="slider-quantum-k" min="0.0" max="4.0" step="0.1" value="1.2" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Particle Mass (m)</span>
+                <span id="readout-quantum-mass">1.0 m_e</span>
+              </div>
+              <input type="range" id="slider-quantum-mass" min="0.2" max="3.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Animation Speed</span>
+                <span id="readout-quantum-speed">1.0x</span>
+              </div>
+              <input type="range" id="slider-quantum-speed" min="0.1" max="3.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <!-- Camera Position presets -->
+            <div style="margin-top: 5px;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Camera View Presets</span>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px;">
+                <button id="btn-qcam-orbit" class="btn-control secondary active" style="font-size:0.7rem; padding: 4px;">Free Orbit</button>
+                <button id="btn-qcam-top" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Top-down (2D)</button>
+                <button id="btn-qcam-side" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Side (Front)</button>
+                <button id="btn-qcam-inside" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Inside Wave</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EDUCATIONAL GUIDE -->
+        <section class="panel-section glass-card" style="flex: 1;">
+          <h2 class="section-title" id="quantum-guide-title">Free Quantum Wave Packet</h2>
+          <div class="scroll-panel" style="font-size: 0.72rem; line-height: 1.45; max-height: 160px; overflow-y: auto; padding-right: 4px; color: var(--color-text-muted);">
+            <p id="quantum-guide-description" style="margin-bottom: 8px;">
+              A Gaussian wave packet represents a free quantum particle with localized position and momentum. According to the Heisenberg Uncertainty Principle, it spreads out in space as time progresses because different momentum components travel at different velocities.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Physical Interpretation</strong>
+            <p id="quantum-guide-interpretation" style="margin-bottom: 8px;">
+              As the wave spreads, the probability of finding the particle at any single point drops, though the total integrated probability remains exactly 1.0 (normalization).
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Real-world Application</strong>
+            <p id="quantum-guide-application">
+              Free packets model electron beams in electron microscopes or propagation of signals in quantum wire systems.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- BLACK HOLE & SPACETIME CURVATURE VIEW -->
+    <div id="gravity-view" class="tab-view">
+      <!-- LEFT COLUMN: SIMULATION MODES & EDUCATIONAL INFO -->
+      <aside class="dashboard-panel side-panel left-panel">
+        <!-- SIMULATION MODE SELECTOR -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Astrophysics Module</h2>
+          <div class="stage-navigator flex-column" style="display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow-y: auto; padding-right: 4px;">
+            <button class="stage-btn active" data-gmode="newton" id="btn-gmode-newton" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">01</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Newtonian Gravity</span>
+            </button>
+            <button class="stage-btn" data-gmode="curvature" id="btn-gmode-curvature" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">02</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Curved Spacetime</span>
+            </button>
+            <button class="stage-btn" data-gmode="schwarzschild" id="btn-gmode-schwarzschild" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">03</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Schwarzschild BH</span>
+            </button>
+            <button class="stage-btn" data-gmode="kerr" id="btn-gmode-kerr" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">04</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Rotating Kerr BH</span>
+            </button>
+            <button class="stage-btn" data-gmode="horizon" id="btn-gmode-horizon" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">05</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Event Horizon Explorer</span>
+            </button>
+            <button class="stage-btn" data-gmode="photon" id="btn-gmode-photon" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">06</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Photon Sphere</span>
+            </button>
+            <button class="stage-btn" data-gmode="lensing" id="btn-gmode-lensing" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">07</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Gravitational Lensing</span>
+            </button>
+            <button class="stage-btn" data-gmode="dilation" id="btn-gmode-dilation" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">08</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Time Dilation</span>
+            </button>
+            <button class="stage-btn" data-gmode="accretion" id="btn-gmode-accretion" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">09</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Accretion Disk</span>
+            </button>
+            <button class="stage-btn" data-gmode="wormhole" id="btn-gmode-wormhole" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">10</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Wormhole Geometry</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- DISPLAY OPTIONS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Visual Overlays</h2>
+          <div class="overlay-controls">
+            <label class="toggle-control" for="toggle-grav-grid">
+              <input type="checkbox" id="toggle-grav-grid" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Spacetime Grid Lines</span>
+            </label>
+            <label class="toggle-control" for="toggle-grav-stars">
+              <input type="checkbox" id="toggle-grav-stars" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Render Star Field</span>
+            </label>
+            <label class="toggle-control" for="toggle-grav-nebula">
+              <input type="checkbox" id="toggle-grav-nebula" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Volumetric Nebulae</span>
+            </label>
+            <label class="toggle-control" for="toggle-grav-vectors">
+              <input type="checkbox" id="toggle-grav-vectors" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Geodesic Vectors</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- MATH VIEWPORT: EINSTEIN FIELD EQUATIONS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Einstein Field Equations</h2>
+          <div class="equation-display" style="background: rgba(5,7,15,0.4); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); text-align: center; margin-bottom: 12px;">
+            <div class="math-formula" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; color: #fff; margin-bottom: 10px; cursor: default; user-select: none;">
+              <span class="grav-math-term" data-gterm="einstein" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">G<sub>&mu;&nu;</sub></span> + 
+              <span class="grav-math-term" data-gterm="cosmo" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">&Lambda;g<sub>&mu;&nu;</sub></span> = 
+              <span class="grav-math-term" data-gterm="factor" style="border-bottom: 1px dashed var(--color-violet); padding-bottom: 2px;">8&pi;G/c⁴</span> 
+              <span class="grav-math-term" data-gterm="stress" style="border-bottom: 1px dashed var(--color-emerald); padding-bottom: 2px;">T<sub>&mu;&nu;</sub></span>
+            </div>
+            <div id="grav-math-explain" style="font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.35; height: 42px; display: flex; align-items: center; justify-content: center; text-align: center;">
+              Hover over terms to explore general relativity concepts.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: 3D VIEWPORT & GRAPH LAB -->
+      <section class="dashboard-panel center-panel">
+        <!-- 3D VIEWPORT -->
+        <div class="viewport-card glass-card">
+          <div class="viewport-header">
+            <span class="viewport-badge" id="gravity-mode-badge">NEWTONIAN GRAVITY</span>
+            <div class="viewport-status">
+              <div class="pulse-dot"></div>
+              <span id="gravity-status-text">Relativistic Renderer Active</span>
+            </div>
+          </div>
+          <!-- 3D Canvas container -->
+          <div class="canvas-container" id="gravity-canvas-container" style="position: relative;">
+            <canvas id="gravity-canvas"></canvas>
+
+            <!-- Curved Spacetime Body Selector Overlay -->
+            <div id="spacetime-bodies-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Select Spacetime Mass</span>
+              <select id="select-grav-mass-type" class="custom-select" style="width: 100%; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="earth">Earth (Low Curvature)</option>
+                <option value="sun">Sun (Medium Curvature)</option>
+                <option value="neutron">Neutron Star (High Curvature)</option>
+                <option value="bh">Black Hole (Infinite Curvature)</option>
+                <option value="galaxy">Galaxy (Distributed Curvature)</option>
+              </select>
+              <div style="font-size: 0.62rem; color: var(--color-text-muted); line-height: 1.25;">
+                Drag the body around in 3D space to watch the geodesics deform dynamically!
+              </div>
+            </div>
+
+            <!-- Wormhole Parameter Overlay -->
+            <div id="wormhole-sliders-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Theoretical Wormhole</span>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Throat Radius (b₀)</span>
+                  <span id="label-wormhole-radius">4.0 M</span>
+                </div>
+                <input type="range" id="slider-wormhole-radius" min="2.0" max="8.0" step="0.1" value="4.0" style="width: 100%; height: 3px;">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Throat Length (l)</span>
+                  <span id="label-wormhole-length">10.0 M</span>
+                </div>
+                <input type="range" id="slider-wormhole-length" min="4.0" max="25.0" step="0.5" value="10.0" style="width: 100%; height: 3px;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATHEMATICAL GRAPH LABORATORY -->
+        <div class="graph-card glass-card">
+          <div class="graph-header">
+            <h2 class="section-title">Astrophysics Curve Laboratory</h2>
+            <div class="graph-legend" id="gravity-graph-legend" style="display: flex; gap: 12px; align-items: center;">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--color-cyan)"></span>Newton</span>
+              <span class="legend-item"><span class="legend-dot" style="background: #ef4444"></span>Einstein (GR)</span>
+              
+              <!-- Selectable Y-axis / Graph options -->
+              <select id="select-gravity-graph-type" class="custom-select" style="margin-left: 10px; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="potential">Gravitational Potential vs Distance</option>
+                <option value="escape">Escape Velocity vs Distance</option>
+                <option value="dilation">Time Dilation Factor (1 / &radic;(1 - R_s/r))</option>
+                <option value="curvature">Spacetime Curvature vs Distance</option>
+                <option value="orbit">Keplerian Orbital Velocity</option>
+                <option value="deflection">Light Ray Deflection Angle</option>
+              </select>
+            </div>
+          </div>
+          <div class="graph-container">
+            <canvas id="gravity-graph-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: TELEMETRY & CONTROLS -->
+      <aside class="dashboard-panel side-panel right-panel">
+        <!-- Live Telemetry Card -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Astrophysics Telemetry</h2>
+          <div class="telemetry-table-list">
+            <div class="table-stat-item">
+              <span class="stat-label">Object Mass (M)</span>
+              <span class="stat-val" id="g-tele-mass">1.0 M_&odot;</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Schwarzschild Radius (R_s)</span>
+              <span class="stat-val" id="g-tele-radius">2.95 km</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Escape Velocity (v_esc)</span>
+              <span class="stat-val" id="g-tele-vesc">299,792 km/s</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Gravitational Redshift (z)</span>
+              <span class="stat-val" id="g-tele-redshift">0.000</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Time Dilation Factor</span>
+              <span class="stat-val" id="g-tele-dilation">1.000</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Curvature Strength (R)</span>
+              <span class="stat-val" id="g-tele-curvature">0.000 m&sup2;</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Spin Parameter (a)</span>
+              <span class="stat-val" id="g-tele-spin">0.000</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Distance from Horizon</span>
+              <span class="stat-val" id="g-tele-distance">N/A</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR CONTROL CONSOLE -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Gravity Controls</h2>
+          
+          <div class="control-grid" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Animation playback controls -->
+            <div class="playback-controls" style="display: flex; gap: 8px;">
+              <button class="btn-control primary flex-1" id="btn-gravity-play">
+                <span id="btn-gravity-play-text">Pause Engine</span>
+              </button>
+              <button class="btn-control secondary" id="btn-gravity-reset" style="padding: 0 12px;" title="Reset simulation">&#8634;</button>
+              <button class="btn-control secondary" id="btn-gravity-record" style="padding: 0 8px; font-size: 0.65rem; color: #ef4444; font-weight: bold;" title="Record 5s WebM">REC</button>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>System Mass (M)</span>
+                <span id="readout-gravity-mass">1.0 M_&odot;</span>
+              </div>
+              <input type="range" id="slider-gravity-mass" min="0.5" max="10.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <div id="row-gravity-spin" style="display: none;">
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Black Hole Spin (a)</span>
+                <span id="readout-gravity-spin">0.00</span>
+              </div>
+              <input type="range" id="slider-gravity-spin" min="0.0" max="0.99" step="0.01" value="0.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <div id="row-accretion-brightness" style="display: none;">
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Accretion Intensity</span>
+                <span id="readout-accretion-intensity">1.0x</span>
+              </div>
+              <input type="range" id="slider-accretion-intensity" min="0.1" max="4.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Ray / Particle Density</span>
+                <span id="readout-grav-density">400</span>
+              </div>
+              <input type="range" id="slider-grav-density" min="100" max="1000" step="50" value="400" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Simulation Speed</span>
+                <span id="readout-gravity-speed">1.0x</span>
+              </div>
+              <input type="range" id="slider-gravity-speed" min="0.1" max="2.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <!-- Orbit comparison button (Newton vs Einstein) -->
+            <div id="row-newton-einstein-toggle" style="display: none; align-items: center; justify-content: space-between; margin-top: 5px;">
+              <span style="font-size:0.7rem; color:#fff;">Gravity Model</span>
+              <div style="display: flex; gap: 8px;">
+                <button id="btn-grav-model-newton" class="btn-control secondary active" style="font-size:0.65rem; padding: 4px 8px;">Newton</button>
+                <button id="btn-grav-model-einstein" class="btn-control secondary" style="font-size:0.65rem; padding: 4px 8px;">Einstein</button>
+              </div>
+            </div>
+
+            <!-- Camera View presets -->
+            <div style="margin-top: 5px;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Camera View Presets</span>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px;">
+                <button id="btn-gcam-orbit" class="btn-control secondary active" style="font-size:0.7rem; padding: 4px;">Free Orbit</button>
+                <button id="btn-gcam-top" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Top-down (2D)</button>
+                <button id="btn-gcam-side" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Side (Flat)</button>
+                <button id="btn-gcam-cross" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Cross Section</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EDUCATIONAL GUIDE -->
+        <section class="panel-section glass-card" style="flex: 1;">
+          <h2 class="section-title" id="gravity-guide-title">Newtonian Gravity</h2>
+          <div class="scroll-panel" style="font-size: 0.72rem; line-height: 1.45; max-height: 160px; overflow-y: auto; padding-right: 4px; color: var(--color-text-muted);">
+            <p id="gravity-guide-description" style="margin-bottom: 8px;">
+              Newtonian gravity describes gravity as an instantaneous attractive force pulling masses together. According to the inverse-square law, planets orbit in perfect ellipses around the barycenter.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Physical Interpretation</strong>
+            <p id="gravity-guide-interpretation" style="margin-bottom: 8px;">
+              In classical mechanics, spacetime is an inert, flat background. In general relativity, however, mass and energy bend spacetime, and planets simply follow straight paths (geodesics) in curved space.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Real-world Example</strong>
+            <p id="gravity-guide-application">
+              Newton's equations guide satellite orbits, but fail to explain Mercury's perihelion precession or gravitational lensing.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- NUCLEAR FISSION VIEW -->
+    <div id="fission-view" class="tab-view">
+      <!-- LEFT COLUMN: SIMULATION MODES & EDUCATIONAL INFO -->
+      <aside class="dashboard-panel side-panel left-panel">
+        <!-- SIMULATION MODE SELECTOR -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Nuclear Module</h2>
+          <div class="stage-navigator flex-column" style="display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow-y: auto; padding-right: 4px;">
+            <button class="stage-btn active" data-fmode="nucleus" id="btn-fmode-nucleus" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">01</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Atomic Nucleus</span>
+            </button>
+            <button class="stage-btn" data-fmode="capture" id="btn-fmode-capture" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">02</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Neutron Capture</span>
+            </button>
+            <button class="stage-btn" data-fmode="deformation" id="btn-fmode-deformation" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">03</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Nuclear Deformation</span>
+            </button>
+            <button class="stage-btn" data-fmode="fission" id="btn-fmode-fission" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">04</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Fission Event</span>
+            </button>
+            <button class="stage-btn" data-fmode="chain" id="btn-fmode-chain" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">05</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Chain Reaction</span>
+            </button>
+            <button class="stage-btn" data-fmode="reactor" id="btn-fmode-reactor" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">06</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Reactor Core</span>
+            </button>
+            <button class="stage-btn" data-fmode="rods" id="btn-fmode-rods" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">07</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Control Rods</span>
+            </button>
+            <button class="stage-btn" data-fmode="criticality" id="btn-fmode-criticality" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">08</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Criticality</span>
+            </button>
+            <button class="stage-btn" data-fmode="energy" id="btn-fmode-energy" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">09</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Energy Conversion</span>
+            </button>
+            <button class="stage-btn" data-fmode="radiation" id="btn-fmode-radiation" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">10</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Radiation & Shielding</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- DISPLAY OPTIONS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Visual Overlays</h2>
+          <div class="overlay-controls">
+            <label class="toggle-control" for="toggle-fiss-moderator">
+              <input type="checkbox" id="toggle-fiss-moderator" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Render Moderator water</span>
+            </label>
+            <label class="toggle-control" for="toggle-fiss-thermal">
+              <input type="checkbox" id="toggle-fiss-thermal" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Thermal Heat Map</span>
+            </label>
+            <label class="toggle-control" for="toggle-fiss-labels">
+              <input type="checkbox" id="toggle-fiss-labels" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Force Network bonds</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- MATH VIEWPORT: NUCLEAR FORCES -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Nuclear Force Balance</h2>
+          <div class="equation-display" style="background: rgba(5,7,15,0.4); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); text-align: center; margin-bottom: 12px;">
+            <div class="math-formula" style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: #fff; margin-bottom: 10px; cursor: default; user-select: none;">
+              <span class="fiss-math-term" data-fterm="strong" style="border-bottom: 1px dashed var(--color-emerald); padding-bottom: 2px;">F<sub>Strong</sub></span> &gt;
+              <span class="fiss-math-term" data-fterm="coulomb" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">F<sub>Coulomb</sub></span> +
+              <span class="fiss-math-term" data-fterm="excitation" style="border-bottom: 1px dashed var(--color-violet); padding-bottom: 2px;">E<sub>Excitation</sub></span>
+            </div>
+            <div id="fiss-math-explain" style="font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.35; height: 42px; display: flex; align-items: center; justify-content: center; text-align: center;">
+              Hover over terms to explore nuclear physics concepts.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: 3D VIEWPORT & GRAPH LAB -->
+      <section class="dashboard-panel center-panel">
+        <!-- 3D VIEWPORT -->
+        <div class="viewport-card glass-card">
+          <div class="viewport-header">
+            <span class="viewport-badge" id="fission-mode-badge">URANIUM-235 CORE</span>
+            <div class="viewport-status">
+              <div class="pulse-dot"></div>
+              <span id="fission-status-text">Fission Core Engine Active</span>
+            </div>
+          </div>
+          <!-- 3D Canvas container -->
+          <div class="canvas-container" id="fission-canvas-container" style="position: relative;">
+            <canvas id="fission-canvas"></canvas>
+
+            <!-- Slow Neutron Firing Overlay -->
+            <div id="capture-controls-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Slow Neutron Launcher</span>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Neutron Energy</span>
+                  <span id="label-neutron-energy">Thermal (0.025 eV)</span>
+                </div>
+                <input type="range" id="slider-neutron-energy" min="0.025" max="1.5" step="0.05" value="0.025" style="width: 100%; height: 3px;">
+              </div>
+              <button id="btn-fire-neutron" class="btn-control primary" style="font-size:0.72rem; padding: 6px; width: 100%;">Fire Neutron</button>
+            </div>
+
+            <!-- Control Rods Overlay -->
+            <div id="rods-controls-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Control Rod Actuators</span>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Insertion Depth</span>
+                  <span id="label-rods-pos">50%</span>
+                </div>
+                <input type="range" id="slider-rods-pos" min="0.0" max="1.0" step="0.02" value="0.5" style="width: 100%; height: 3px;">
+              </div>
+              <div style="font-size: 0.62rem; color: var(--color-text-muted); line-height: 1.25;">
+                Withdraw rods to increase prompt criticality. Insert rods to slow down reactor power!
+              </div>
+            </div>
+
+            <!-- Shielding Controls Overlay -->
+            <div id="shield-controls-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Shield Material</span>
+              <select id="select-shield-type" class="custom-select" style="width: 100%; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="concrete">High-Density Concrete Block</option>
+                <option value="lead">Lead Absorber Plate</option>
+                <option value="water">Moderator Water Wall</option>
+              </select>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Shield Thickness</span>
+                  <span id="label-shield-thickness">50 cm</span>
+                </div>
+                <input type="range" id="slider-shield-thickness" min="10" max="100" step="5" value="50" style="width: 100%; height: 3px;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATHEMATICAL GRAPH LABORATORY -->
+        <div class="graph-card glass-card">
+          <div class="graph-header">
+            <h2 class="section-title">Nuclear Curve Laboratory</h2>
+            <div class="graph-legend" style="display: flex; gap: 12px; align-items: center;">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--color-cyan)"></span>Neutrons</span>
+              
+              <!-- Selectable Y-axis / Graph options -->
+              <select id="select-fission-graph-type" class="custom-select" style="margin-left: 10px; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="neutron">Neutron Population vs Time</option>
+                <option value="power">Thermal Reactor Power Output</option>
+                <option value="temperature">Fuel Element Core Temperature</option>
+                <option value="stability">Binding Energy per Nucleon Curve</option>
+              </select>
+            </div>
+          </div>
+          <div class="graph-container">
+            <canvas id="fission-graph-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: TELEMETRY & CONTROLS -->
+      <aside class="dashboard-panel side-panel right-panel">
+        <!-- Live Telemetry Card -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Reactor Telemetry</h2>
+          <div class="telemetry-table-list">
+            <div class="table-stat-item">
+              <span class="stat-label">Criticality State</span>
+              <span class="stat-val" id="f-tele-state">Subcritical</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Reactor Power</span>
+              <span class="stat-val" id="f-tele-power">0 MW</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Fuel Temperature</span>
+              <span class="stat-val" id="f-tele-temp">22.5 °C</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Neutron Population</span>
+              <span class="stat-val" id="f-tele-neutrons">0</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Chain Ratio (k)</span>
+              <span class="stat-val" id="f-tele-chain">0.00</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Fuel Enrichment</span>
+              <span class="stat-val" id="f-tele-fuel">100.00%</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Control Rod Insertion</span>
+              <span class="stat-val" id="f-tele-rods">50%</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Coolant Flow Rate</span>
+              <span class="stat-val" id="f-tele-coolant">100%</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Core Radiation Level</span>
+              <span class="stat-val" id="f-tele-radiation">0.08 μSv/h</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Electrical Output</span>
+              <span class="stat-val" id="f-tele-electric">0 MWe</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR CONTROL CONSOLE -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Reactor Controls</h2>
+          
+          <div class="control-grid" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Animation playback controls -->
+            <div class="playback-controls" style="display: flex; gap: 8px;">
+              <button class="btn-control primary flex-1" id="btn-fission-play">
+                <span id="btn-fission-play-text">Pause Engine</span>
+              </button>
+              <button class="btn-control secondary" id="btn-fission-reset" style="padding: 0 12px;" title="Reset simulation">&#8634;</button>
+              <button class="btn-control secondary" id="btn-fission-record" style="padding: 0 8px; font-size: 0.65rem; color: #ef4444; font-weight: bold;" title="Record 5s WebM">REC</button>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div id="row-fission-enrichment" style="display: none;">
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Fuel Enrichment</span>
+                <span id="readout-fission-mass">3.5% (U-235)</span>
+              </div>
+              <input type="range" id="slider-fission-mass" min="0.3" max="5.0" step="0.1" value="0.35" style="width: 100%; height: 3px;">
+            </div>
+
+            <div id="row-coolant-flow" style="display: none;">
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Coolant Flow Rate</span>
+                <span id="readout-fission-coolant">100%</span>
+              </div>
+              <input type="range" id="slider-fission-coolant" min="0.2" max="1.5" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Simulation Speed</span>
+                <span id="readout-fission-speed">1.0x</span>
+              </div>
+              <input type="range" id="slider-fission-speed" min="0.1" max="2.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <!-- Camera View presets -->
+            <div style="margin-top: 5px;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Camera View Presets</span>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px;">
+                <button id="btn-fcam-orbit" class="btn-control secondary active" style="font-size:0.7rem; padding: 4px;">Free Orbit</button>
+                <button id="btn-fcam-top" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Top-down (2D)</button>
+                <button id="btn-fcam-side" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Side (Flat)</button>
+                <button id="btn-fcam-cross" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Cross Section</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EDUCATIONAL GUIDE -->
+        <section class="panel-section glass-card" style="flex: 1;">
+          <h2 class="section-title" id="fission-guide-title">Atomic Nucleus</h2>
+          <div class="scroll-panel" style="font-size: 0.72rem; line-height: 1.45; max-height: 160px; overflow-y: auto; padding-right: 4px; color: var(--color-text-muted);">
+            <p id="fission-guide-description" style="margin-bottom: 8px;">
+              Uranium-235 possesses 92 protons and 143 neutrons. This heavy configuration is tightly packed, but electrostatic repulsion operates at high scales.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Physical Interpretation</strong>
+            <p id="fission-guide-interpretation" style="margin-bottom: 8px;">
+              Protons repel each other electromagnetically, while the short-range Strong Nuclear Force acts as nuclear glue holding nucleons together.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Real-world Example</strong>
+            <p id="fission-guide-application">
+              Newton's equations guide satellite orbits, but fail to explain Mercury's perihelion precession or gravitational lensing.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- STANDARD MODEL EXPLORER VIEW -->
+    <div id="standardmodel-view" class="tab-view">
+      <!-- LEFT COLUMN: SIMULATION MODES & EDUCATIONAL INFO -->
+      <aside class="dashboard-panel side-panel left-panel">
+        <!-- SIMULATION MODE SELECTOR -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Standard Model</h2>
+          <div class="stage-navigator flex-column" style="display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow-y: auto; padding-right: 4px;">
+            <button class="stage-btn active" data-smode="gallery" id="btn-smode-gallery" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">01</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Particle Gallery</span>
+            </button>
+            <button class="stage-btn" data-smode="quarks" id="btn-smode-quarks" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">02</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Quarks & Hadrons</span>
+            </button>
+            <button class="stage-btn" data-smode="leptons" id="btn-smode-leptons" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">03</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Leptons & Oscillations</span>
+            </button>
+            <button class="stage-btn" data-smode="bosons" id="btn-smode-bosons" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">04</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Gauge Bosons</span>
+            </button>
+            <button class="stage-btn" data-smode="higgs" id="btn-smode-higgs" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">05</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Higgs Field</span>
+            </button>
+            <button class="stage-btn" data-smode="forces" id="btn-smode-forces" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">06</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Fundamental Forces</span>
+            </button>
+            <button class="stage-btn" data-smode="interactions" id="btn-smode-interactions" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">07</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Particle Interactions</span>
+            </button>
+            <button class="stage-btn" data-smode="decays" id="btn-smode-decays" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">08</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Particle Decays</span>
+            </button>
+            <button class="stage-btn" data-smode="feynman" id="btn-smode-feynman" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">09</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Feynman Lab</span>
+            </button>
+            <button class="stage-btn" data-smode="timeline" id="btn-smode-timeline" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">10</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Discovery Timeline</span>
+            </button>
+            <button class="stage-btn" data-smode="build" id="btn-smode-build" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">11</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">Build Matter</span>
+            </button>
+            <button class="stage-btn" data-smode="accelerator" id="btn-smode-accelerator" style="padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+              <span class="stage-num">12</span>
+              <span class="stage-name" style="text-align: left; font-size: 0.72rem;">LHC Accelerator</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- DISPLAY OPTIONS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Visual Overlays</h2>
+          <div class="overlay-controls">
+            <label class="toggle-control" for="toggle-sm-carriers">
+              <input type="checkbox" id="toggle-sm-carriers" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Render Force carriers</span>
+            </label>
+            <label class="toggle-control" for="toggle-sm-contours">
+              <input type="checkbox" id="toggle-sm-contours" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Higgs Field Contours</span>
+            </label>
+            <label class="toggle-control" for="toggle-sm-labels">
+              <input type="checkbox" id="toggle-sm-labels" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Label Wave functions</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- MATH VIEWPORT: LAGRANGIAN TERMS -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Lagrangian Density</h2>
+          <div class="equation-display" style="background: rgba(5,7,15,0.4); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); text-align: center; margin-bottom: 12px;">
+            <div class="math-formula" style="font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; color: #fff; margin-bottom: 10px; cursor: default; user-select: none; line-height: 1.5; text-align: left; word-break: break-all;">
+              &part; = <span class="sm-math-term" data-smterm="gauge" style="border-bottom: 1px dashed var(--color-cyan); padding-bottom: 2px;">-&frac14;F<sub>μν</sub>F<sup>μν</sup></span> + 
+              <span class="sm-math-term" data-smterm="fermion" style="border-bottom: 1px dashed var(--color-emerald); padding-bottom: 2px;">iψ&#8962;Dψ</span> + 
+              <span class="sm-math-term" data-smterm="yukawa" style="border-bottom: 1px dashed var(--color-violet); padding-bottom: 2px;">y<sub>ij</sub>ψ<sub>i</sub>φψ<sub>j</sub></span> + 
+              <span class="sm-math-term" data-smterm="higgs" style="border-bottom: 1px dashed var(--color-rose); padding-bottom: 2px;">|D<sub>μ</sub>φ|² - V(φ)</span>
+            </div>
+            <div id="sm-math-explain" style="font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.35; height: 50px; display: flex; align-items: center; justify-content: center; text-align: center;">
+              Hover over Lagrangian terms to explore Standard Model mathematics.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: 3D VIEWPORT & GRAPH LAB -->
+      <section class="dashboard-panel center-panel">
+        <!-- 3D VIEWPORT -->
+        <div class="viewport-card glass-card">
+          <div class="viewport-header">
+            <span class="viewport-badge" id="sm-mode-badge">PARTICLE GALLERY</span>
+            <div class="viewport-status">
+              <div class="pulse-dot"></div>
+              <span id="sm-status-text">Standard Model Engine Active</span>
+            </div>
+          </div>
+          <!-- 3D Canvas container -->
+          <div class="canvas-container" id="sm-canvas-container" style="position: relative;">
+            <canvas id="sm-canvas"></canvas>
+
+            <!-- Hadron Builder Overlay -->
+            <div id="sm-hadron-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 240px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Quark Hadron Builder</span>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                <button class="btn-control secondary" id="btn-hadron-add-u" style="font-size:0.65rem; padding: 4px;">+ Up (u)</button>
+                <button class="btn-control secondary" id="btn-hadron-add-d" style="font-size:0.65rem; padding: 4px;">+ Down (d)</button>
+                <button class="btn-control secondary" id="btn-hadron-add-s" style="font-size:0.65rem; padding: 4px;">+ Strange (s)</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; align-items:center;">
+                <span>Selected: <strong id="lbl-hadron-slots">Empty</strong></span>
+                <button id="btn-hadron-clear" class="btn-control secondary" style="font-size:0.65rem; padding: 2px 6px;">Clear</button>
+              </div>
+              <div id="lbl-hadron-result" style="font-size: 0.65rem; color: var(--color-cyan); line-height: 1.25; height: 18px; text-align: center; font-weight: bold;">
+                Drag/Click to select quarks.
+              </div>
+            </div>
+
+            <!-- Feynman diagram overlay -->
+            <div id="sm-feynman-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 220px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Feynman Lab Vertices</span>
+              <select id="select-feynman-interaction" class="custom-select" style="width: 100%; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="annihilation">e⁻ + e⁺ &rarr; γ &rarr; μ⁻ + μ⁺</option>
+                <option value="betadecay">d &rarr; u + W⁻ (Beta Decay)</option>
+                <option value="scattering">u + d &rarr; u + d (Gluon Exchange)</option>
+                <option value="higgsdecay">H &rarr; W⁻ + W⁺ &rarr; leptons</option>
+              </select>
+              <div style="font-size: 0.62rem; color: var(--color-text-muted); line-height: 1.25;">
+                Animate Feynman vertices. Lines represent propagators rather than actual paths.
+              </div>
+            </div>
+
+            <!-- Accelerator / Detector Overlay -->
+            <div id="sm-accelerator-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 240px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">LHC Accelerator Control</span>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                  <span>Beam Energy (TeV)</span>
+                  <span id="lbl-accelerator-energy">13.6 TeV</span>
+                </div>
+                <input type="range" id="slider-accelerator-energy" min="1.0" max="14.0" step="0.5" value="13.5" style="width: 100%; height: 3px;">
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button id="btn-accelerator-fire" class="btn-control primary flex-1" style="font-size:0.7rem; padding: 5px;">Collide Beams</button>
+                <select id="select-detector-layer" class="custom-select" style="background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                  <option value="all">Full Detector</option>
+                  <option value="tracker">Silicon Tracker</option>
+                  <option value="ecal">ECAL Calorimeter</option>
+                  <option value="hcal">HCAL Calorimeter</option>
+                  <option value="muon">Muon Chambers</option>
+                </select>
+            </div>
+
+            <!-- Build Matter Overlay -->
+            <div id="sm-build-overlay" style="position: absolute; bottom: 15px; left: 15px; background: rgba(5,7,15,0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; width: 240px; display: none; flex-direction: column; gap: 8px; z-index: 10; pointer-events: auto;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Matter Construction</span>
+              <select id="select-build-atom" class="custom-select" style="width: 100%; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="hydrogen">Hydrogen (¹H)</option>
+                <option value="helium">Helium (⁴He)</option>
+                <option value="carbon">Carbon (¹²C)</option>
+                <option value="iron">Iron (⁵⁶Fe)</option>
+              </select>
+              <div id="lbl-build-desc" style="font-size: 0.62rem; color: var(--color-text-muted); line-height: 1.25;">
+                Hydrogen: 1 proton (uud) orbited by 1 electron.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATHEMATICAL GRAPH LABORATORY -->
+        <div class="graph-card glass-card">
+          <div class="graph-header">
+            <h2 class="section-title">Standard Model Graph Lab</h2>
+            <div class="graph-legend" style="display: flex; gap: 12px; align-items: center;">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--color-cyan)"></span>Telemetry</span>
+              
+              <!-- Selectable Y-axis / Graph options -->
+              <select id="select-sm-graph-type" class="custom-select" style="margin-left: 10px; background: #05070f; color: #fff; border: 1px solid rgba(255,255,255,0.15); font-size: 0.7rem; border-radius: 4px; padding: 2px;">
+                <option value="masses">Particle Mass Distribution (eV)</option>
+                <option value="higgs">Higgs Potential V(φ) Mexican Hat</option>
+                <option value="crosssection">Accelerator Collision Luminosity</option>
+                <option value="decay">Decay Lifetime Attenuation Curve</option>
+              </select>
+            </div>
+          </div>
+          <div class="graph-container">
+            <canvas id="sm-graph-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: TELEMETRY & CONTROLS -->
+      <aside class="dashboard-panel side-panel right-panel">
+        <!-- Live Telemetry Card -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Particle Telemetry</h2>
+          <div class="telemetry-table-list">
+            <div class="table-stat-item">
+              <span class="stat-label">Active Particle</span>
+              <span class="stat-val" id="sm-tele-particle">Electron (e⁻)</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Rest Mass</span>
+              <span class="stat-val" id="sm-tele-mass">0.511 MeV/c²</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Electric Charge</span>
+              <span class="stat-val" id="sm-tele-charge">-1 e</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Spin Angular Mom.</span>
+              <span class="stat-val" id="sm-tele-spin">&frac12;</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Generation</span>
+              <span class="stat-val" id="sm-tele-generation">1 (First)</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Color Charge</span>
+              <span class="stat-val" id="sm-tele-color">Colorless</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Mean Lifetime</span>
+              <span class="stat-val" id="sm-tele-lifetime">Stable (&gt;10²⁶ yr)</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Interactions</span>
+              <span class="stat-val" id="sm-tele-interactions">EM, Weak, Grav</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Collision Energy</span>
+              <span class="stat-val" id="sm-tele-energy">0 TeV (Beams Off)</span>
+            </div>
+            <div class="table-stat-item">
+              <span class="stat-label">Detector Tracks</span>
+              <span class="stat-val" id="sm-tele-tracks">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATOR CONTROL CONSOLE -->
+        <section class="panel-section glass-card">
+          <h2 class="section-title">Simulator Controls</h2>
+          
+          <div class="control-grid" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Playback controls -->
+            <div class="playback-controls" style="display: flex; gap: 8px;">
+              <button class="btn-control primary flex-1" id="btn-sm-play">
+                <span id="btn-sm-play-text">Pause Engine</span>
+              </button>
+              <button class="btn-control secondary" id="btn-sm-reset" style="padding: 0 12px;" title="Reset simulation">&#8634;</button>
+              <button class="btn-control secondary" id="btn-sm-record" style="padding: 0 8px; font-size: 0.65rem; color: #ef4444; font-weight: bold;" title="Record 5s WebM">REC</button>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Higgs Coupling Strength</span>
+                <span id="readout-sm-mass">1.0x (Standard)</span>
+              </div>
+              <input type="range" id="slider-sm-mass" min="0.0" max="3.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#fff; margin-bottom: 2px;">
+                <span>Decay Speed Rate</span>
+                <span id="readout-sm-speed">1.0x</span>
+              </div>
+              <input type="range" id="slider-sm-speed" min="0.1" max="3.0" step="0.1" value="1.0" style="width: 100%; height: 3px;">
+            </div>
+
+            <!-- Camera View presets -->
+            <div style="margin-top: 5px;">
+              <span style="font-size: 0.65rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Camera View Presets</span>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px;">
+                <button id="btn-smcam-orbit" class="btn-control secondary active" style="font-size:0.7rem; padding: 4px;">Free Orbit</button>
+                <button id="btn-smcam-top" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Top-down (2D)</button>
+                <button id="btn-smcam-side" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Side (Flat)</button>
+                <button id="btn-smcam-inside" class="btn-control secondary" style="font-size:0.7rem; padding: 4px;">Inside Detector</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EDUCATIONAL GUIDE -->
+        <section class="panel-section glass-card" style="flex: 1;">
+          <h2 class="section-title" id="sm-guide-title">Standard Model Overview</h2>
+          <div class="scroll-panel" style="font-size: 0.72rem; line-height: 1.45; max-height: 160px; overflow-y: auto; padding-right: 4px; color: var(--color-text-muted);">
+            <p id="sm-guide-description" style="margin-bottom: 8px;">
+              The Standard Model of particle physics classifies all known elementary particles and describes three of the four fundamental forces: electromagnetic, weak, and strong.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Physical Interpretation</strong>
+            <p id="sm-guide-interpretation" style="margin-bottom: 8px;">
+              Quarks construct hadrons, leptons interact weakly and electromagnetically, and gauge bosons act as force carriers exchanging energies between them.
+            </p>
+            <strong style="color: #fff; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.5px;">Nobel Discovery Year</strong>
+            <p id="sm-guide-application">
+              Higgs Boson discovery in 2012 at ATLAS & CMS experiments confirmed the spontaneous symmetry breaking mechanism, awarding the 2013 Nobel Prize in Physics.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-physics">
+      <strong>Bose-Einstein Condensation (BEC):</strong> A state of matter of a dilute gas of bosons cooled to temperatures very close to absolute zero (0 K or &minus;273.15&deg;C). Under such conditions, a large fraction of bosons occupy the lowest quantum state (ground state), at which point macroscopic quantum phenomena, such as wave interference, become apparent.
+    </div>
+    <div class="footer-version">v1.3.0-Cosmo</div>
+  </footer>
+
+  <script src="elements-data.js?v=1.5"></script>
+  <script src="periodic.js?v=1.5"></script>
+  <script src="quantum.js?v=1.5"></script>
+  <script src="gravity.js?v=1.5"></script>
+  <script src="fission.js?v=1.5"></script>
+  <script src="standardmodel.js?v=1.5"></script>
+  <script src="app.js?v=1.5"></script>
+</body>
+</html>
